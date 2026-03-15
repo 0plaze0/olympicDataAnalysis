@@ -54,3 +54,50 @@ def most_successful(df, sport):
     result = top15.merge(df, on='Name', how='left')[['Name','Sport','region','Medal_Count']].drop_duplicates()
 
     return result
+
+def country_analysis(df, country):
+    country_wise_medal = df.dropna(subset=['Medal'])
+
+    
+    if country != 'Overall':
+        country_wise_medal = country_wise_medal[country_wise_medal['region'] == country]
+    
+    country_wise_medal.drop_duplicates(
+        subset=["Team","NOC","Games","Year","Season","City","Sport","Event"]
+    , inplace=True)
+
+    country_wise_medal = country_wise_medal.groupby('Year')['Medal'].count().reset_index()
+
+    return country_wise_medal
+
+def country_analysis_heatmap(df, country):
+    country_wise = df.dropna(subset=['Medal'])
+
+    if country != 'Overall':
+        country_wise = country_wise[country_wise['region'] == country]
+
+    country_wise = country_wise.drop_duplicates(
+        subset=["Team","NOC","Games","Year","Season","City","Sport","Event"]
+    )
+
+    x = country_wise.pivot_table(
+        index='Sport',
+        columns='Year',
+        values='Medal',
+        aggfunc='count'
+    ).fillna(0)
+
+    if x.empty:
+        return None
+
+    return x
+
+def get_height_weight(df, sport):
+
+    althlete_df = df.drop_duplicates(subset=['Name', 'region'])
+    althlete_df.fillna({'Medal':'No Medal'}, inplace=True)
+    
+    temp_df = althlete_df
+    if sport != "Overall":
+        temp_df = althlete_df[althlete_df['Sport'] == 'Weightlifting']
+    return temp_df
