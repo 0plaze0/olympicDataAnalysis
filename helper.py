@@ -39,3 +39,18 @@ def country_year_list(df):
     years.insert(0, 'Overall')
 
     return countries, years
+def participating_nations(df):
+    nations_over_time = df.drop_duplicates(['Year', 'region'])['Year'].value_counts().reset_index().sort_values(by='Year')
+    return nations_over_time
+
+def most_successful(df, sport):
+    most_successful = df.dropna(subset=['Medal'])
+    if sport != 'Overall':
+        most_successful = most_successful[most_successful['Sport'] == sport]
+
+    top15 = most_successful['Name'].value_counts().head(15).reset_index()
+    top15.columns = ['Name', 'Medal_Count']
+
+    result = top15.merge(df, on='Name', how='left')[['Name','Sport','region','Medal_Count']].drop_duplicates()
+
+    return result
